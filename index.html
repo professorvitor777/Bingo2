@@ -1,0 +1,68 @@
+// BingoSorteador.jsx
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+
+const BingoSorteador = () => {
+  const [numeros, setNumeros] = useState(
+    Array.from({ length: 90 }, (_, i) => ({ numero: i + 1, marcado: false }))
+  );
+  const [sorteados, setSorteados] = useState([]);
+
+  const sortearNumero = () => {
+    const disponiveis = numeros.filter(n => !n.marcado && !sorteados.includes(n.numero));
+    if (disponiveis.length === 0) return;
+    const sorteado = disponiveis[Math.floor(Math.random() * disponiveis.length)].numero;
+    setSorteados([...sorteados, sorteado]);
+    setNumeros(numeros.map(n => n.numero === sorteado ? { ...n, marcado: true } : n));
+  };
+
+  const marcarManual = (numero) => {
+    if (sorteados.includes(numero)) return;
+    setSorteados([...sorteados, numero]);
+    setNumeros(numeros.map(n => n.numero === numero ? { ...n, marcado: true } : n));
+  };
+
+  return (
+    <div className="min-h-screen bg-green-50 p-6 text-center font-sans">
+      <div className="flex flex-col items-center mb-6">
+        <h1 className="text-4xl font-extrabold text-green-800">Bingo Educativo</h1>
+        <p className="text-green-700 mt-1">Projeto CEMAE - Aprender brincando</p>
+        <Button onClick={sortearNumero} className="mt-4 bg-green-600 text-white hover:bg-green-700 transition px-6 py-2 rounded-full">
+          🎲 Sortear Número
+        </Button>
+      </div>
+
+      <div className="relative max-w-7xl mx-auto">
+        <div className="grid grid-cols-10 gap-2">
+          {numeros.map(({ numero, marcado }) => (
+            <Card
+              key={numero}
+              className={`cursor-pointer transition-all text-lg font-bold rounded-md shadow-sm h-14 flex items-center justify-center ${
+                marcado ? "bg-green-600 text-white" : "bg-white text-green-800 hover:bg-green-200"
+              }`}
+              onClick={() => marcarManual(numero)}
+            >
+              <CardContent className="p-0 flex items-center justify-center w-full h-full">
+                {numero}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <img
+          src="/logo-cemae.jpg"
+          alt="Logo CEMAE"
+          className="absolute top-1/2 left-1/2 w-32 h-32 -translate-x-1/2 -translate-y-1/2 opacity-25 pointer-events-none rounded-full"
+        />
+      </div>
+
+      <div className="mt-10">
+        <h2 className="text-2xl font-bold text-green-900">📋 Números Sorteados:</h2>
+        <p className="text-green-700 text-lg mt-2">{sorteados.sort((a, b) => a - b).join(", ")}</p>
+      </div>
+    </div>
+  );
+};
+
+export default BingoSorteador;
